@@ -1,0 +1,25 @@
+# Gradle and Kotlin
+.gradle/
+build/
+.kotlin/
+local.properties
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+
+# Kotlin/JS
+node_modules/
+
+# Xcode
+**/xcuserdata/
+
+# macOS
+.DS_Store
+
+# Lab state created at run time
+lab/.env
+heropa/.env
+heropa/certs/
+heropa/letsencrypt/
