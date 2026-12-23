@@ -18,9 +18,12 @@ node_modules/
 # macOS
 .DS_Store
 
-# Lab state created at run time
-lab/.env
-heropa/.env
-heropa/certs/
-heropa/letsencrypt/
+# Lab state that lab-init.sh creates for one machine
+lab/*/.env
+lab/*/certs/
+lab/*/letsencrypt/
+lab/*/nginx/html/qr/
+
+# heropa/manual-to-html.py output
+heropa/html/
 .step-backups/
