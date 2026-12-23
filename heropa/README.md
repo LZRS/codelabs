@@ -72,7 +72,7 @@ Launch an environment from the template and open the VM's terminal.
    ./lab-init.sh
    ```
 
-   Logging out and back in also picks up the group. `./lab-init.sh` prints the Editor address, the editor password and the App preview address, and for the engine the FHIR server address. The password is a code of four digits, made once for each VM.
+   Logging out and back in also picks up the group. `./lab-init.sh` prints the Editor address, the editor password and the App preview address, and for the engine the FHIR server address. The password is ten random letters and digits, made once for each VM.
 
 3. Open the Editor and App preview addresses in your own browser and walk the manual from start to finish.
 

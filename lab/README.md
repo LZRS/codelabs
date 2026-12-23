@@ -115,7 +115,7 @@ The lab is the same on every host. `lab-init.sh` decides the address, the certif
 |---|---|---|---|---|
 | GitHub Codespaces | Free within the monthly allowance of a personal GitHub account, then paid by that account | Open a codespace with the codelab's dev container | The codespace's forwarded address for port 80 | None |
 | Docker on your own computer | Free | `./lab-init.sh --local` | `http://localhost` | None |
-| Heropa | Paid by the course organiser | `./lab-init.sh` on the VM | `https://<a-b-c-d>.sslip.io` | Four digits |
+| Heropa | Paid by the course organiser | `./lab-init.sh` on the VM | `https://<a-b-c-d>.sslip.io` | Ten random characters |
 
 ### GitHub Codespaces
 
@@ -141,7 +141,7 @@ cd lab/data-capture    # or lab/engine
 ./lab-init.sh --local
 ```
 
-Then open `http://localhost`. `--local` sets `LAB_HOST=localhost`, `LAB_CERT=none`, `IDE_AUTH=none` and `LAB_QR=off`. Browsers treat `http://localhost` as a secure page, so the editor and the browser database work in full without a certificate.
+Then open `http://localhost`. `--local` sets `LAB_HOST=localhost`, `LAB_CERT=none`, `IDE_AUTH=none`, `LAB_QR=off` and `LAB_BIND=127.0.0.1`. The lab has no password, so it answers on this machine only, not to others on the same network. Browsers treat `http://localhost` as a secure page, so the editor and the browser database work in full without a certificate.
 
 If port 80 is taken, pick another, as in `LAB_HTTP_PORT=8080 ./lab-init.sh --local`, and open `http://localhost:8080`. The FHIR server is not published on the machine, so it never clashes with a port.
 
@@ -285,9 +285,10 @@ The addresses in this document and in the manuals, such as `203-0-113-10.sslip.i
 | Setting | Options | Default | What it does |
 |---|---|---|---|
 | `IDE_AUTH` | `password` or `none` | `password` | Whether the editor asks for a password |
-| `IDE_PASSWORD` | Empty, or a password of your own | Empty | The code the editor asks for. Empty means the script makes a code of four digits and writes it here. |
+| `IDE_PASSWORD` | Empty, or a password of your own | Empty | The code the editor asks for. Empty means the script makes one of ten random characters and writes it here. |
 | `LAB_CERT` | `letsencrypt`, `self-signed` or `none` | `letsencrypt` | How the lab gets its certificate |
 | `LAB_HOST` | Empty, `localhost` or another name | Empty | The name the lab answers on. Empty means a name made from the public IP. |
+| `LAB_BIND` | Empty, `0.0.0.0` or `127.0.0.1` | Empty | The address nginx publishes its ports on. Empty means `127.0.0.1` when `IDE_AUTH` is `none`, so a lab without an editor password is reachable from that machine only, and `0.0.0.0` otherwise. The script works this out on every run and writes it to `.env` as `LAB_BIND_EFFECTIVE`. |
 | `PUBLIC_IP` | Empty, or an IPv4 address | Empty | The public IP of the machine. Empty means it is read from the AWS metadata service on every run. |
 | `LAB_HTTP_PORT` | A port number | `80` | The HTTP port nginx publishes |
 | `LAB_HTTPS_PORT` | A port number | `443` | The HTTPS port nginx publishes |
@@ -310,10 +311,10 @@ Leave it on `password` on any public address. The editor includes a terminal, so
 
 | Value | Result |
 |---|---|
-| Empty | The script makes a code of four digits on its first run, from 1000 to 9999, and keeps it for the life of the machine |
+| Empty | The script makes ten random hexadecimal characters on its first run, and keeps them for the life of the machine |
 | A value of your own | Used as given. It may be any length. It must not hold a quote, a dollar sign, a backtick or a backslash. |
 
-Four digits are easy to type, and the editor allows only a few wrong tries an hour, so guessing one within the hours a lab lasts is unlikely. A lab that stays up for weeks should get a longer password. To change the password of a running lab, edit the value and run `./lab-init.sh`.
+The editor includes a terminal, so the password guards a shell on a public address. Ten random characters cannot be guessed in the life of a lab. Learners type it once, and the browser can remember it. To change the password of a running lab, edit the value and run `./lab-init.sh`.
 
 ### The options of LAB_CERT
 

@@ -100,6 +100,7 @@ for arg in "$@"; do
             # Plain HTTP on localhost. Browsers treat it as a secure page.
             export LAB_HOST="${LAB_HOST:-localhost}" LAB_CERT="${LAB_CERT:-none}"
             export IDE_AUTH="${IDE_AUTH:-none}" LAB_QR="${LAB_QR:-off}"
+            export LAB_BIND="${LAB_BIND:-127.0.0.1}"
             ;;
         --codespaces)
             # GitHub serves the forwarded port over HTTPS, at an address only the
@@ -109,6 +110,7 @@ for arg in "$@"; do
                 || error "--codespaces only works inside a GitHub codespace."
             export LAB_HOST="${LAB_HOST:-localhost}" LAB_CERT="${LAB_CERT:-none}"
             export IDE_AUTH="${IDE_AUTH:-none}" LAB_QR="${LAB_QR:-off}"
+            export LAB_BIND="${LAB_BIND:-127.0.0.1}"
             export LAB_PUBLIC_URL="https://${CODESPACE_NAME}-${LAB_HTTP_PORT:-80}.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN}"
             ;;
         *)       error "Unknown option $arg. Use --local, --codespaces, --reset, --clean, --info or nothing." ;;
@@ -539,7 +541,9 @@ fi
 # a few wrong tries an hour and a lab lasts a few hours.
 IDE_PASSWORD="$(setting IDE_PASSWORD)"
 if [[ -z "$IDE_PASSWORD" ]]; then
-    IDE_PASSWORD="$(( 1000 + $(od -An -N4 -tu4 /dev/urandom | tr -d ' ') % 9000 ))"
+    # Ten hex characters. The editor's terminal is a shell on this machine, so
+    # the password must not be guessable on a public address.
+    IDE_PASSWORD="$(od -An -N5 -tx1 /dev/urandom | tr -d ' \n')"
     info "Created a password for the editor"
 fi
 
@@ -554,6 +558,19 @@ env_set IDE_AUTH       "$IDE_AUTH"
 # A host given with LAB_HOST, or by --local or --codespaces, is kept, so a
 # later run without the option finds the same lab.
 if [[ -z "$PUBLIC_IP" ]]; then env_set LAB_HOST "$NAME_HOST"; fi
+# LAB_BIND is kept only when someone set it. The address nginx is published
+# on is worked out again on every run, so a lab whose editor has no password
+# is reachable from this machine only, unless LAB_BIND says otherwise.
+LAB_BIND="$(setting LAB_BIND)"
+if [[ -n "$LAB_BIND" ]]; then
+    env_set LAB_BIND "$LAB_BIND"
+    LAB_BIND_EFFECTIVE="$LAB_BIND"
+elif [[ "$IDE_AUTH" == none ]]; then
+    LAB_BIND_EFFECTIVE="127.0.0.1"
+else
+    LAB_BIND_EFFECTIVE="0.0.0.0"
+fi
+env_set LAB_BIND_EFFECTIVE "$LAB_BIND_EFFECTIVE"
 env_set LAB_CERT       "$LAB_CERT"
 env_set LAB_NGINX_CONF "$NGINX_CONF"
 # Tells the FHIR server which scheme to write into the links it returns.
@@ -720,7 +737,7 @@ To get full mode
 EOF
 fi
 
-if [[ "$IDE_AUTH" == none && "$LAB_HOST" != localhost && "$LAB_HOST" != 127.0.0.1 ]]; then
+if [[ "$IDE_AUTH" == none && "$LAB_BIND_EFFECTIVE" != 127.0.0.1 ]]; then
     warn "IDE_AUTH is none. Anyone who reaches $LAB_URL/ide/ gets the editor and its terminal without a password. Set IDE_AUTH to password in .env and run this again unless the inbound rules let in only a network you trust."
 fi
 

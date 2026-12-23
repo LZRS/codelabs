@@ -53,8 +53,11 @@ services:
     environment:
       LAB_URL: ${LAB_URL:?Run ./lab-init.sh, which works out the lab address}
     ports:
-      - "${LAB_HTTP_PORT:-80}:80"
-      - "${LAB_HTTPS_PORT:-443}:443"
+      # lab-init.sh works out LAB_BIND_EFFECTIVE on every run: 127.0.0.1 when
+      # the editor has no password, so the lab is reachable from this machine
+      # only. Without it nothing is published beyond this machine.
+      - "${LAB_BIND_EFFECTIVE:-127.0.0.1}:${LAB_HTTP_PORT:-80}:80"
+      - "${LAB_BIND_EFFECTIVE:-127.0.0.1}:${LAB_HTTPS_PORT:-443}:443"
     volumes:
       # lab-init.sh picks the HTTPS front, or the plain HTTP one for a local
       # test with LAB_CERT=none.

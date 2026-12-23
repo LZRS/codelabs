@@ -29,6 +29,8 @@ permissions:
 
 env:
   REGISTRY: ghcr.io/${{ github.repository_owner }}
+  # Images are published from main only, never from a pull request or another branch.
+  PUBLISH: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
 
 jobs:
   build:
@@ -53,7 +55,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v3
-      - if: github.event_name != 'pull_request'
+      - if: env.PUBLISH == 'true'
         uses: docker/login-action@v3
         with:
           registry: ghcr.io
@@ -67,14 +69,14 @@ jobs:
           platforms: linux/${{ matrix.arch }}
           cache-from: type=gha,scope=${{ matrix.codelab }}-${{ matrix.arch }}
           cache-to: type=gha,mode=max,scope=${{ matrix.codelab }}-${{ matrix.arch }}
-          outputs: ${{ github.event_name != 'pull_request' && format('type=image,name={0}/codelabs-{1}-workspace,push-by-digest=true,name-canonical=true,push=true', env.REGISTRY, matrix.codelab) || 'type=cacheonly' }}
-      - if: github.event_name != 'pull_request'
+          outputs: ${{ env.PUBLISH == 'true' && format('type=image,name={0}/codelabs-{1}-workspace,push-by-digest=true,name-canonical=true,push=true', env.REGISTRY, matrix.codelab) || 'type=cacheonly' }}
+      - if: env.PUBLISH == 'true'
         run: |
           mkdir -p /tmp/digests
           touch "/tmp/digests/${DIGEST#sha256:}"
         env:
           DIGEST: ${{ steps.build.outputs.digest }}
-      - if: github.event_name != 'pull_request'
+      - if: env.PUBLISH == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: digest-${{ matrix.codelab }}-${{ matrix.arch }}
@@ -83,7 +85,7 @@ jobs:
 
   publish:
     name: publish ${{ matrix.codelab }}
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
     permissions:
