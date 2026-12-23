@@ -49,6 +49,12 @@ import dev.ohs.fhir.codelab.shared.resources.app_name
 import dev.ohs.fhir.model.r4.QuestionnaireResponse
 import org.jetbrains.compose.resources.stringResource
 
+// 4 Imports for the Questionnaire composable
+
+// 5 Import for the JSON encoder
+
+// 6 Imports for extracting FHIR resources
+
 // App bar colors of the android-fhir codelab theme
 // (Theme.MaterialComponents.DayNight.DarkActionBar)
 private val Purple500 = Color(0xFF6200EE)

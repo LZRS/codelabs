@@ -38,6 +38,7 @@ import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import dev.ohs.fhir.codelab.resources.Res
+// 8 Imports for the registration form
 
 /** Shows the patient registration form. [onClose] returns to the patient list. */
 @OptIn(ExperimentalMaterial3Api::class)

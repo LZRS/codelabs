@@ -20,6 +20,7 @@ import dev.ohs.fhir.engine.sync.ConflictResolver
 import dev.ohs.fhir.engine.sync.DownloadWorkManager
 import dev.ohs.fhir.engine.sync.FhirSyncTask
 import dev.ohs.fhir.engine.sync.upload.UploadStrategy
+// 5.2 Imports for the sync task
 
 /** Defines how the app syncs with the FHIR server, on every platform. */
 class AppFhirSyncTask(private val platformContext: Any) : FhirSyncTask {

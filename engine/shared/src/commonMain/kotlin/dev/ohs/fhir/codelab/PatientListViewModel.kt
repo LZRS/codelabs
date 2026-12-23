@@ -30,6 +30,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+// 6 Imports for changing patient data
+// 9 Imports for saving the patient
+// 11 Imports for proposing tasks
 
 /** The canonical URL of the plan definition that proposes tasks for a new patient. */
 const val REGISTRATION_PLAN = "http://example.org/fhir/PlanDefinition/patient-registration"

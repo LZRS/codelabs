@@ -41,6 +41,8 @@ class ForegroundSyncLauncher(private val taskFactory: () -> FhirSyncTask) : Sync
       } catch (e: Throwable) {
         // Throwable, not Exception: on Web, a request that can't reach the server throws
         // kotlin.Error, which would otherwise cancel the app's coroutine scope.
+        // Printed so the reason shows in Logcat, the console or the lab's Output tab.
+        println("Sync failed. $e")
         SyncJobStatus.Failed(listOf())
       }
     send(

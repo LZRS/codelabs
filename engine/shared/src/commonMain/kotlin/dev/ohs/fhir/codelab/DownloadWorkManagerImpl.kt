@@ -19,6 +19,7 @@ import dev.ohs.fhir.engine.sync.DownloadWorkManager
 import dev.ohs.fhir.engine.sync.download.DownloadRequest
 import dev.ohs.fhir.model.r4.Resource
 import dev.ohs.fhir.model.r4.terminologies.ResourceType
+// 5.1 Import for the download manager
 
 class DownloadWorkManagerImpl : DownloadWorkManager {
   // 10.1 Replace the line below with code from the codelab to download the PlanDefinition too.

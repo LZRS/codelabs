@@ -20,6 +20,12 @@ import androidx.compose.ui.window.ComposeViewport
 
 @OptIn(ExperimentalComposeUiApi::class)
 fun main() {
-  initFhirEngine(Unit, baseUrl = "http://localhost:8080/fhir/", debug = true)
+  // The FHIR server is reached at /fhir/ on the address this page came from. The webpack dev
+  // server forwards it to http://localhost:8080 (see shared/webpack.config.d/fhir-proxy.js), and
+  // the browser lab serves it there too.
+  initFhirEngine(Unit, baseUrl = "${pageOrigin()}/fhir/", debug = true)
   ComposeViewport { App(Unit, ForegroundSyncLauncher { AppFhirSyncTask(Unit) }) }
 }
+
+/** The scheme, host and port this page was loaded from. */
+private fun pageOrigin(): String = js("window.location.origin")
