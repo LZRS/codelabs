@@ -29,7 +29,7 @@ OUTPUT="$(mktemp /tmp/codelab-build.XXXXXX)"
 # folders created there despite the exclude, so the reader drops them as well.
 # Otherwise every build would start a second one.
 inotifywait -m -q -r -e "$EVENTS" --exclude '(/build/|/\.gradle/|/\.kotlin/|\.swp$|\.swx$|~$)' \
-    shared ../gradle 2>/dev/null | while read -r dir _; do
+    shared gradle 2>/dev/null | while read -r dir _; do
         case "$dir" in
             */build/*|*/.gradle/*|*/.kotlin/*) continue ;;
         esac
